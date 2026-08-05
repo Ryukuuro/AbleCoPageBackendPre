@@ -1,0 +1,407 @@
+:root {
+  --bg-color: #0d0f12;
+  --card-bg: #161920;
+  --accent-green: #4caf50;
+  --accent-red: #f44336;
+  --text-main: #e0e6ed;
+  --tier-1: #8c92ac;
+  --tier-2: #2196f3;
+  --tier-3: #9c27b0;
+  --tier-4: #ffd700;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1, h2 {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent-green);
+  text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+}
+
+.nav-bar {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.nav-link {
+  color: var(--accent-green);
+  text-decoration: none;
+  font-weight: bold;
+  padding: 8px 16px;
+  border: 1px solid var(--accent-green);
+  border-radius: 5px;
+  transition: all 0.3s;
+}
+
+.nav-link:hover {
+  background: var(--accent-green);
+  color: black;
+}
+
+.panel-card {
+  background: var(--card-bg);
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #2a2f3d;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  width: 90%;
+  max-width: 650px;
+  margin-bottom: 25px;
+}
+
+.form-group { margin-bottom: 15px; }
+label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9em; }
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #333a48;
+  background: #0f1117;
+  color: white;
+  box-sizing: border-box;
+}
+
+button.btn-tactico {
+  background-color: var(--accent-green);
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+button.btn-tactico:hover {
+  background-color: #45a049;
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.6);
+  transform: translateY(-2px);
+}
+
+button.btn-danger {
+  background-color: var(--accent-red);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  padding: 6px 12px;
+  width: auto;
+  border-radius: 4px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  width: 95%;
+  max-width: 1200px;
+}
+
+.card-miembro {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 15px;
+  text-align: center;
+  border: 1px solid #282e3d;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.card-miembro:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.7);
+}
+
+.avatar-miembro {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent-green);
+}
+
+.tier-1 { border: 2px solid var(--tier-1); box-shadow: 0 0 8px var(--tier-1); }
+.tier-2 { border: 2px solid var(--tier-2); box-shadow: 0 0 12px var(--tier-2); }
+.tier-3 { border: 2px solid var(--tier-3); box-shadow: 0 0 16px var(--tier-3); }
+.tier-4 { border: 2px solid var(--tier-4); animation: pulsoGold 2s infinite; }
+
+@keyframes pulsoGold {
+  0% { box-shadow: 0 0 10px var(--tier-4); }
+  50% { box-shadow: 0 0 25px var(--tier-4); }
+  100% { box-shadow: 0 0 10px var(--tier-4); }
+}
+
+.efecto-fuego { filter: drop-shadow(0 0 8px #ff4500); }
+.efecto-brillo { filter: drop-shadow(0 0 10px #ffffff); }
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.85);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: var(--card-bg);
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+  max-width: 500px;
+  width: 90%;
+  position: relative;
+}
+.close-btn {
+  position: absolute;
+  top: 10px; right: 15px;
+  font-size: 24px; cursor: pointer; color: #888;
+}
+/* --- NUEVO: Buscador Táctico --- */
+.search-container {
+  width: 90%;
+  max-width: 650px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+.search-input {
+  flex-grow: 1;
+  font-size: 1.1em;
+  padding: 12px 20px;
+  border-radius: 25px;
+  border: 1px solid var(--accent-green);
+  background: #0f1117;
+  color: white;
+  outline: none;
+  box-shadow: 0 0 10px rgba(76, 175, 80, 0.1);
+  transition: box-shadow 0.3s;
+}
+
+.search-input:focus {
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.4);
+}
+
+/* --- NUEVO: Etiquetas de Unidad --- */
+.badge-unidad {
+  background-color: #2a2f3d;
+  color: var(--text-main);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: bold;
+  border: 1px solid #4a5568;
+  display: inline-block;
+  margin-top: 5px;
+}
+
+/* --- NUEVO: Notificaciones Toast --- */
+#toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  background: var(--card-bg);
+  color: white;
+  padding: 15px 25px;
+  border-left: 5px solid var(--accent-green);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.3s ease;
+  font-weight: bold;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.toast.error {
+  border-left-color: var(--accent-red);
+}
+/* --- NUEVO: ESTILO CARTAS FIFA Y CARRUSEL --- */
+.carousel-container {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 25px;
+  padding: 20px 10px;
+  width: 100%;
+  max-width: 1200px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-green) #0f1117;
+}
+
+.fifa-card {
+  scroll-snap-align: center;
+  flex: 0 0 260px;
+  background: linear-gradient(145deg, #1a1e29 0%, #0d0f12 100%);
+  border: 2px solid #2a2f3d;
+  border-radius: 15px;
+  padding: 20px 15px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.fifa-card:hover {
+  transform: translateY(-12px) scale(1.03);
+  box-shadow: 0 15px 30px rgba(76, 175, 80, 0.3);
+  border-color: var(--accent-green);
+}
+
+.fifa-avatar {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fff;
+  margin: 0 auto 15px auto;
+  box-shadow: 0 0 15px rgba(0,0,0,0.8);
+}
+
+.fifa-name {
+  font-size: 1.2em;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.fifa-stats {
+  background: rgba(0,0,0,0.4);
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #333;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 0.9em;
+  color: #a0aec0;
+}
+
+.stat-row strong { color: #fff; }
+
+/* --- MODAL MEDALLA INDIVIDUAL (Biblioteca de Juegos) --- */
+.modal-medalla-detalle {
+  background: #11141a;
+  border: 2px solid var(--accent-green);
+  border-radius: 15px;
+  padding: 30px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  position: relative;
+  box-shadow: 0 0 40px rgba(0,0,0,0.9);
+}
+
+.modal-medalla-detalle img {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  margin-bottom: 15px;
+}
+
+.detalle-info {
+  background: rgba(255,255,255,0.03);
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  text-align: left;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+.medalla-item {
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.medalla-item:hover { transform: scale(1.1); }
+/* --- NUEVO: ACCESO DISCRETO --- */
+.auth-corner {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 0.75em;
+  z-index: 100;
+}
+.auth-corner a, .auth-corner button {
+  color: #555; /* Color sutil */
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.auth-corner a:hover, .auth-corner button:hover {
+  color: var(--accent-green);
+}
+/* Ocultar el viejo nav-bar en las vistas que usan auth-corner */
+.nav-bar-hidden { display: none !important; }
+
+/* --- CONTROLES DE OFICIAL EN TARJETA --- */
+.officer-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #333;
+}
+.btn-mini {
+  background: #1a1e29;
+  border: 1px solid #4a5568;
+  color: #a0aec0;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.8em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-mini:hover {
+  background: var(--accent-green);
+  color: black;
+  border-color: var(--accent-green);
+}
+.btn-mini.danger:hover {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+}
+
+/* Textarea de motivo in-line */
+.motivo-textarea {
+  width: 100%;
+  background: #0d0f12;
+  border: 1px solid #333;
+  color: #bbb;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  resize: vertical;
+  margin-top: 10px;
+}
+.motivo-textarea:focus { border-color: var(--accent-green); outline: none; }

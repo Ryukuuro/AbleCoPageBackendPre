@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>La Forja del Owner</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div id="toast-container"></div>
+    <div class="nav-bar">
+        <a href="/index.html" class="nav-link">Cuadro de Honor</a>
+        <a href="/oficiales.html" class="nav-link">Panel Oficiales</a>
+        <button onclick="logout()" class="btn-danger">Cerrar Sesión</button>
+    </div>
+
+    <h1>Puesto de Mando (Owner)</h1>
+
+    <div class="panel-card">
+        <h2>Forjar Nueva Medalla</h2>
+        <form id="medallaForm">
+            <div class="form-group">
+                <label>Nombre de la Medalla:</label>
+                <input type="text" name="nombre" required placeholder="Ej. Tirador de Élite">
+            </div>
+            <div class="form-group">
+                <label>Categoría Táctica:</label>
+                <select name="categoria" required>
+                    <option value="Tirador">Tirador</option>
+                    <option value="Médico">Médico</option>
+                    <option value="Liderazgo">Liderazgo</option>
+                    <option value="Campaña">Campaña / Evento</option>
+                    <option value="Autism">Autism (Clasificación Especial)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Imagen PNG (Máx 5MB):</label>
+                <input type="file" name="imagen" accept="image/png" required>
+            </div>
+            <div class="form-group">
+                <label>Marco:</label>
+                <select name="marco">
+                    <option value="Bronce">Bronce</option>
+                    <option value="Plata">Plata</option>
+                    <option value="Oro">Oro</option>
+                    <option value="Platino">Platino</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Efecto Visual:</label>
+                <select name="efecto">
+                    <option value="Ninguno">Ninguno</option>
+                    <option value="Brillo">Brillo Estelar</option>
+                    <option value="Fuego">Llamas Tácticas</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tier (Nivel):</label>
+                <select name="tier">
+                    <option value="1">Tier 1 (Común)</option>
+                    <option value="2">Tier 2 (Raro)</option>
+                    <option value="3">Tier 3 (Épico)</option>
+                    <option value="4">Tier 4 (Legendario)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-tactico">Forjar Medalla</button>
+        </form>
+    </div>
+
+<div class="panel-card">
+        <h2>Registrar Nuevo Miembro</h2>
+        <form id="miembroForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Nombre del Miembro:</label>
+                <input type="text" name="nombre" required placeholder="Ej. Ranger Alpha">
+            </div>
+            <div class="form-group">
+                <label>Rango Inicial:</label>
+                <input type="text" name="rango" required placeholder="Ej. Capitán">
+            </div>
+            <div class="form-group">
+                <label>Escuadra / Unidad:</label>
+                <select name="unidad" required>
+                    <option value="Alpha">Alpha</option>
+                    <option value="Bravo">Bravo</option>
+                    <option value="Charlie">Charlie</option>
+                    <option value="Delta">Delta</option>
+                    <option value="Echo">Echo</option>
+                    <option value="Soar">Soar</option>
+                    <option value="Recon">Recon</option>
+                    <option value="HQSec">HQSec</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Foto de Perfil (JPG/PNG, Máx 5MB):</label>
+                <input type="file" name="foto" accept="image/*" required>
+            </div>
+            <button type="submit" class="btn-tactico">Registrar Miembro</button>
+        </form>
+    </div>
+
+    <div class="panel-card">
+        <h2>Gestionar y Borrar Registros</h2>
+        <h3>Catálogo de Medallas</h3>
+        <div id="listaMedallasAdmin"></div>
+        <h3 style="margin-top:20px;">Lista de Miembros</h3>
+        <div id="listaMiembrosAdmin"></div>
+    </div>
+
+    <script src="/js/audio.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token || localStorage.getItem('rol') !== 'owner') window.location.href = '/login.html';
+
+        function logout() { localStorage.clear(); window.location.href = '/login.html'; }
+
+        // --- SISTEMA TOAST ---
+        function mostrarToast(mensaje, tipo = 'exito') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo === 'error' ? 'error' : ''}`;
+            toast.textContent = mensaje;
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.getElementById('medallaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            try {
+                const res = await fetch('/api/medallas', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData });
+                const data = await res.json();
+                if (res.ok) {
+                    AudioEngine.playChime();
+                    mostrarToast(`¡Medalla ${data.nombre} forjada con éxito!`);
+                    e.target.reset(); cargarListas();
+                } else {
+                    AudioEngine.playError(); mostrarToast(data.error || 'Error al forjar', 'error');
+                }
+            } catch (err) { mostrarToast('Error de conexión', 'error'); }
+        });
+
+document.getElementById('miembroForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+
+            try {
+                const res = await fetch('/api/miembros', { 
+                    method: 'POST', 
+                    headers: { 'Authorization': `Bearer ${token}` }, 
+                    body: formData 
+                });
+                
+                if (res.ok) {
+                    AudioEngine.playChime(); 
+                    mostrarToast('Soldado enrolado con foto optimizada.');
+                    e.target.reset(); 
+                    cargarListas();
+                } else { 
+                    const errData = await res.json();
+                    AudioEngine.playError(); 
+                    mostrarToast(errData.error || 'Error al registrar', 'error'); 
+                }
+            } catch (err) { 
+                mostrarToast('Error de conexión', 'error'); 
+            }
+        });
+
+        async function cargarListas() {
+            const resM = await fetch('/api/miembros');
+            const miembros = await resM.json();
+            const resMed = await fetch('/api/medallas');
+            const medallas = await resMed.json();
+
+            document.getElementById('listaMedallasAdmin').innerHTML = medallas.map(m => `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #333; padding-bottom:4px;">
+                    <span>${m.nombre} <small>(${m.categoria})</small></span>
+                    <button onclick="borrarMedalla(${m.id})" class="btn-danger">Borrar</button>
+                </div>
+            `).join('');
+
+            document.getElementById('listaMiembrosAdmin').innerHTML = miembros.map(m => `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #333; padding-bottom:4px;">
+                    <span>${m.nombre} [${m.rango}] - ${m.unidad}</span>
+                    <button onclick="borrarMiembro(${m.id})" class="btn-danger">Borrar</button>
+                </div>
+            `).join('');
+        }
+
+        async function borrarMedalla(id) {
+            if (!confirm('¿Eliminar esta medalla del catálogo? (Se borrará físicamente la imagen)')) return;
+            await fetch(`/api/medallas/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+            mostrarToast('Medalla y archivos eliminados'); cargarListas();
+        }
+
+        async function borrarMiembro(id) {
+            if (!confirm('¿Dar de baja a este miembro?')) return;
+            await fetch(`/api/miembros/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+            mostrarToast('Soldado dado de baja'); cargarListas();
+        }
+
+        cargarListas();
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Compañía de Élite - Biblioteca de Logros</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Acceso Discreto para Oficiales -->
+    <div class="auth-corner">
+        <a href="/login.html">acceso restringido</a>
+    </div>
+
+    <h1>Salón de la Fama</h1>
+
+    <div class="search-container">
+        <input type="text" id="buscador" class="search-input" placeholder="Buscar por nombre o unidad...">
+    </div>
+
+    <!-- CARRUSEL DE CARTAS FIFA (Versión Pública) -->
+    <div class="carousel-container" id="carruselMiembros"></div>
+    
+    <button id="btnCargarMas" class="btn-tactico" style="max-width: 250px; margin-top: 20px; display: none;">Cargar Más Tropas</button>
+
+    <!-- VENTANA FLOTANTE 1: EXPEDIENTE DEL SOLDADO -->
+    <div id="modalPerfil" class="modal">
+        <div class="modal-content" style="max-width: 700px; max-height: 90vh; overflow-y: auto;">
+            <span class="close-btn" onclick="cerrarModalPerfil()">&times;</span>
+            
+            <img id="perfilFoto" src="" style="width: 200px; height: 200px; border-radius: 15px; object-fit: cover; border: 3px solid var(--accent-green); margin-bottom: 15px;">
+            <h2 id="perfilNombre" style="margin-top: 0;"></h2>
+            <span id="perfilUnidad" class="badge-unidad" style="font-size: 1.1em; padding: 5px 15px; margin-bottom: 20px;"></span>
+            
+            <h3 style="border-bottom: 1px solid #333; padding-bottom: 10px;">Biblioteca de Logros</h3>
+            <div id="perfilListaMedallas" style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- VENTANA FLOTANTE 2: DETALLE ESPECÍFICO DE LA MEDALLA -->
+    <div id="modalMedalla" class="modal" style="z-index: 1100;">
+        <div class="modal-medalla-detalle">
+            <span class="close-btn" onclick="cerrarModalMedalla()">&times;</span>
+            <img id="detalleImagen" src="">
+            <h2 id="detalleNombre" style="color: #fff; margin-bottom: 5px;"></h2>
+            <span id="detalleCategoria" class="badge-unidad" style="margin-bottom: 15px;"></span>
+            
+            <div class="detalle-info">
+                <p><strong>Descripción:</strong> <span id="detalleDescripcion" style="color: #bbb;">[Información pendiente de la Forja]</span></p>
+                <p><strong>Rareza:</strong> <span id="detalleTier"></span></p>
+                <p><strong>Otorgada el:</strong> <span id="detalleFecha"></span></p>
+                <hr style="border-color: #333; margin: 15px 0;">
+                <p><strong>Motivo:</strong> <span id="detalleMotivo" style="color: var(--accent-green);"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/audio.js"></script>
+    <script>
+        let paginaActual = 1;
+        let busquedaActual = '';
+        let medallasGlobales = []; 
+
+        const Sonidos = {
+            click: () => AudioEngine.playChime(),
+            epico: () => {
+                AudioEngine.init();
+                const osc = AudioEngine.ctx.createOscillator();
+                const gain = AudioEngine.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(300, AudioEngine.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, AudioEngine.ctx.currentTime + 0.4);
+                gain.gain.setValueAtTime(0.3, AudioEngine.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, AudioEngine.ctx.currentTime + 0.6);
+                osc.connect(gain); gain.connect(AudioEngine.ctx.destination);
+                osc.start(); osc.stop(AudioEngine.ctx.currentTime + 0.6);
+            }
+        };
+
+        function obtenerNombreTier(tier) {
+            const tiers = { '1': 'Común', '2': 'Raro', '3': 'Épico', '4': 'Legendario' };
+            return tiers[tier] || 'Desconocido';
+        }
+
+        async function cargarCuadroHonor(reiniciar = false) {
+            if (reiniciar) {
+                paginaActual = 1;
+                document.getElementById('carruselMiembros').innerHTML = '';
+            }
+
+            const res = await fetch(`/api/miembros?page=${paginaActual}&limit=15&q=${encodeURIComponent(busquedaActual)}`);
+            const miembros = await res.json();
+            const carrusel = document.getElementById('carruselMiembros');
+
+            const html = miembros.map(m => `
+                <div class="fifa-card" onclick="abrirPerfil(${m.id}, '${m.nombre}', '${m.rango}', '${m.unidad}', '${m.foto_url}')">
+                    <img src="${m.foto_url}" class="fifa-avatar">
+                    <div class="fifa-name">${m.rango}. ${m.nombre}</div>
+                    
+                    <div class="fifa-stats">
+                        <div class="stat-row">
+                            <span>Unidad:</span>
+                            <strong>${m.unidad || 'Recluta'}</strong>
+                        </div>
+                        <div class="stat-row">
+                            <span>Medallas:</span>
+                            <strong>${m.total_medallas}</strong>
+                        </div>
+                        <div class="stat-row">
+                            <span>Mayor Rareza:</span>
+                            <strong style="color: var(--tier-${m.medalla_rara || 1})">
+                                ${m.medalla_rara ? 'Tier ' + m.medalla_rara : 'Ninguna'}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            carrusel.innerHTML += html;
+            document.getElementById('btnCargarMas').style.display = miembros.length === 15 ? 'block' : 'none';
+        }
+
+        let timeoutBuscador;
+        document.getElementById('buscador').addEventListener('keyup', (e) => {
+            clearTimeout(timeoutBuscador);
+            busquedaActual = e.target.value;
+            timeoutBuscador = setTimeout(() => cargarCuadroHonor(true), 400);
+        });
+
+        document.getElementById('btnCargarMas').addEventListener('click', () => {
+            paginaActual++;
+            cargarCuadroHonor(false);
+        });
+
+        async function abrirPerfil(id, nombre, rango, unidad, foto) {
+            Sonidos.click();
+            document.getElementById('perfilFoto').src = foto;
+            document.getElementById('perfilNombre').textContent = `${rango}. ${nombre}`;
+            document.getElementById('perfilUnidad').textContent = unidad || 'Sin Unidad';
+            
+            const res = await fetch(`/api/miembros/${id}/medallas`);
+            medallasGlobales = await res.json();
+
+            const lista = document.getElementById('perfilListaMedallas');
+            if (medallasGlobales.length === 0) {
+                lista.innerHTML = '<p style="color:#888;">Sin medallas registradas.</p>';
+            } else {
+                lista.innerHTML = medallasGlobales.map((m, index) => `
+                    <div class="medalla-item" onclick="abrirDetalleMedalla(${index})">
+                        <img src="${m.imagen_thumb}" class="tier-${m.tier} ${m.efecto === 'Fuego' ? 'efecto-fuego' : ''}" style="width: 100px; height: 100px; border-radius: 10px; object-fit: cover;">
+                        <p style="font-size: 0.85em; margin-top: 8px;">${m.nombre}</p>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('modalPerfil').style.display = 'flex';
+        }
+
+        function abrirDetalleMedalla(index) {
+            const m = medallasGlobales[index];
+            if(m.tier >= 3) Sonidos.epico(); else Sonidos.click();
+
+            document.getElementById('detalleImagen').src = m.imagen_full;
+            document.getElementById('detalleImagen').className = `tier-${m.tier} ${m.efecto === 'Fuego' ? 'efecto-fuego' : ''}`;
+            document.getElementById('detalleNombre').textContent = m.nombre;
+            document.getElementById('detalleCategoria').textContent = m.categoria;
+            document.getElementById('detalleTier').textContent = `Tier ${m.tier} (${obtenerNombreTier(m.tier)})`;
+            document.getElementById('detalleTier').style.color = `var(--tier-${m.tier})`;
+            document.getElementById('detalleFecha').textContent = new Date(m.fecha).toLocaleDateString();
+            document.getElementById('detalleMotivo').textContent = m.motivo || 'Por valor y servicio destacado.';
+
+            document.getElementById('modalMedalla').style.display = 'flex';
+        }
+
+        function cerrarModalPerfil() { document.getElementById('modalPerfil').style.display = 'none'; }
+        function cerrarModalMedalla() { document.getElementById('modalMedalla').style.display = 'none'; }
+
+        cargarCuadroHonor(true);
+    </script>
+</body>
+</html>

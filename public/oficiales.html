@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Base de Operaciones - NCO</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body { padding-top: 50px; }
+        .banner-nco {
+            background-color: #d32f2f;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            font-size: 1.2em;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 2000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <!-- BANNER DE SEGURIDAD -->
+    <div class="banner-nco">Perfil de NCO</div>
+
+    <div id="toast-container" style="z-index: 4000;"></div>
+    
+    <!-- Logout Discreto -->
+    <div class="auth-corner" style="top: 60px;">
+        <span>Modo Oficial activo | </span>
+        <button onclick="logout()">cerrar sesión</button>
+    </div>
+
+    <h1>Base de Operaciones</h1>
+    <div class="search-container">
+        <input type="text" id="buscador" class="search-input" placeholder="Buscar tropas o unidades...">
+    </div>
+
+    <div class="carousel-container" id="carruselMiembros"></div>
+    <button id="btnCargarMas" class="btn-tactico" style="max-width: 250px; margin-top: 20px; display: none;">Cargar Más</button>
+
+    <!-- VENTANA 1: EXPEDIENTE VISUAL (Z-INDEX ALTO) -->
+    <div id="modalPerfil" class="modal" style="z-index: 3000;">
+        <div class="modal-content" style="max-width: 700px; max-height: 90vh; overflow-y: auto;">
+            <span class="close-btn" onclick="cerrarModalPerfil()">&times;</span>
+            <img id="perfilFoto" src="" style="width: 200px; height: 200px; border-radius: 15px; object-fit: cover; border: 3px solid var(--accent-green); margin-bottom: 15px;">
+            <h2 id="perfilNombre" style="margin-top: 0;"></h2>
+            <span id="perfilUnidad" class="badge-unidad" style="font-size: 1.1em; padding: 5px 15px; margin-bottom: 20px;"></span>
+            
+            <h3 style="border-bottom: 1px solid #333; padding-bottom: 10px;">Biblioteca de Logros</h3>
+            <div id="perfilListaMedallas" style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- VENTANA 2: DETALLE DE MEDALLA (Z-INDEX ALTO) -->
+    <div id="modalMedalla" class="modal" style="z-index: 3100;">
+        <div class="modal-medalla-detalle">
+            <span class="close-btn" onclick="cerrarModalMedalla()">&times;</span>
+            <img id="detalleImagen" src="">
+            <h2 id="detalleNombre" style="color: #fff; margin-bottom: 5px;"></h2>
+            <span id="detalleCategoria" class="badge-unidad" style="margin-bottom: 15px;"></span>
+            <div class="detalle-info">
+                <p><strong>Descripción:</strong> <span id="detalleDescripcion" style="color: #bbb;">[Información de la Forja]</span></p>
+                <p><strong>Rareza:</strong> <span id="detalleTier"></span></p>
+                <p><strong>Otorgada el:</strong> <span id="detalleFecha"></span></p>
+                <hr style="border-color: #333; margin: 15px 0;">
+                <p><strong>Motivo:</strong> <span id="detalleMotivo" style="color: var(--accent-green);"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- VENTANA 3: HERRAMIENTA EDICIÓN DE PERFIL (Z-INDEX ALTO) -->
+    <div id="modalEditar" class="modal" style="z-index: 3000;">
+        <div class="modal-content">
+            <span class="close-btn" onclick="cerrarEditar()">&times;</span>
+            <h2>Editar Expediente Táctico</h2>
+            <form id="formEditar">
+                <input type="hidden" id="editId">
+                <div class="form-group"><label>Nombre:</label><input type="text" id="editNombre" required></div>
+                <div class="form-group"><label>Rango:</label><input type="text" id="editRango" required></div>
+                <div class="form-group">
+                    <label>Unidad:</label>
+                    <select id="editUnidad" required>
+                        <option value="Alpha">Alpha</option><option value="Bravo">Bravo</option>
+                        <option value="Charlie">Charlie</option><option value="Delta">Delta</option>
+                        <option value="Echo">Echo</option><option value="Soar">Soar</option>
+                        <option value="Recon">Recon</option><option value="HQSec">HQSec</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-tactico">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- VENTANA 4: HERRAMIENTA GESTIÓN DE MEDALLAS (Z-INDEX ALTO PARA EVITAR QUE EL BANNER LO TAPE) -->
+    <div id="modalMedallasOficial" class="modal" style="z-index: 3000;">
+        <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+            <span class="close-btn" onclick="cerrarMedallasOficial()">&times;</span>
+            <h2 id="tituloMedallas"></h2>
+            
+            <div style="background:#0f1117; padding:15px; border-radius:8px; margin-bottom:20px; border:1px solid #333;">
+                <h3 style="margin-top:0;">Otorgar Nueva Medalla</h3>
+                <div style="display:flex; gap:10px;">
+                    <select id="selectNuevaMedalla" style="flex:1;"></select>
+                    <button onclick="otorgarMedalla()" class="btn-tactico" style="width:auto;">Otorgar</button>
+                </div>
+            </div>
+
+            <div id="listaMedallasEdit" style="display: flex; flex-direction: column; gap: 15px;"></div>
+        </div>
+    </div>
+
+    <script src="/js/audio.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login.html';
+        
+        let paginaActual = 1;
+        let busquedaActual = '';
+        let idMiembroActivo = null;
+        let catalogoMedallas = [];
+        let medallasGlobales = []; 
+
+        const Sonidos = {
+            click: () => AudioEngine.playChime(),
+            epico: () => {
+                AudioEngine.init();
+                const osc = AudioEngine.ctx.createOscillator();
+                const gain = AudioEngine.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(300, AudioEngine.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, AudioEngine.ctx.currentTime + 0.4);
+                gain.gain.setValueAtTime(0.3, AudioEngine.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, AudioEngine.ctx.currentTime + 0.6);
+                osc.connect(gain); gain.connect(AudioEngine.ctx.destination);
+                osc.start(); osc.stop(AudioEngine.ctx.currentTime + 0.6);
+            }
+        };
+
+        function obtenerNombreTier(tier) {
+            const tiers = { '1': 'Común', '2': 'Raro', '3': 'Épico', '4': 'Legendario' };
+            return tiers[tier] || 'Desconocido';
+        }
+
+        function logout() { 
+            localStorage.removeItem('token'); 
+            localStorage.removeItem('rol'); 
+            window.location.href = '/index.html'; 
+        }
+
+        function mostrarToast(msg, tipo = 'exito') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo === 'error' ? 'error' : ''}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        async function cargarCatalogo() {
+            const res = await fetch('/api/medallas');
+            catalogoMedallas = await res.json();
+            document.getElementById('selectNuevaMedalla').innerHTML = catalogoMedallas.map(m => `<option value="${m.id}">${m.nombre} (Tier ${m.tier})</option>`).join('');
+        }
+
+        async function cargarCuadroHonor(reiniciar = false) {
+            if (reiniciar) { paginaActual = 1; document.getElementById('carruselMiembros').innerHTML = ''; }
+            const res = await fetch(`/api/miembros?page=${paginaActual}&limit=15&q=${encodeURIComponent(busquedaActual)}`);
+            const miembros = await res.json();
+            const carrusel = document.getElementById('carruselMiembros');
+
+            const html = miembros.map(m => `
+                <div class="fifa-card" onclick="abrirPerfil(${m.id}, '${m.nombre}', '${m.rango}', '${m.unidad}', '${m.foto_url}')">
+                    <img src="${m.foto_url}" class="fifa-avatar">
+                    <div class="fifa-name">${m.rango}. ${m.nombre}</div>
+                    
+                    <div class="fifa-stats">
+                        <div class="stat-row"><span>Unidad:</span><strong>${m.unidad || 'Recluta'}</strong></div>
+                        <div class="stat-row"><span>Medallas:</span><strong>${m.total_medallas}</strong></div>
+                        <div class="stat-row"><span>Mayor Rareza:</span><strong style="color: var(--tier-${m.medalla_rara || 1})">${m.medalla_rara ? 'Tier ' + m.medalla_rara : 'Ninguna'}</strong></div>
+                    </div>
+                    
+                    <div class="officer-controls" onclick="event.stopPropagation();">
+                        <button class="btn-mini" onclick="abrirEditar(${m.id}, '${m.nombre}', '${m.rango}', '${m.unidad}')">Editar Perfil</button>
+                        <button class="btn-mini" onclick="abrirGestionMedallas(${m.id}, '${m.nombre}')">Gestión Medallas</button>
+                    </div>
+                </div>
+            `).join('');
+
+            carrusel.innerHTML += html;
+            document.getElementById('btnCargarMas').style.display = miembros.length === 15 ? 'block' : 'none';
+        }
+
+        async function abrirPerfil(id, nombre, rango, unidad, foto) {
+            Sonidos.click();
+            document.getElementById('perfilFoto').src = foto;
+            document.getElementById('perfilNombre').textContent = `${rango}. ${nombre}`;
+            document.getElementById('perfilUnidad').textContent = unidad || 'Sin Unidad';
+            
+            const res = await fetch(`/api/miembros/${id}/medallas`);
+            medallasGlobales = await res.json();
+            const lista = document.getElementById('perfilListaMedallas');
+            
+            if (medallasGlobales.length === 0) {
+                lista.innerHTML = '<p style="color:#888;">Sin medallas registradas.</p>';
+            } else {
+                lista.innerHTML = medallasGlobales.map((m, index) => `
+                    <div class="medalla-item" onclick="abrirDetalleMedalla(${index})">
+                        <img src="${m.imagen_thumb}" class="tier-${m.tier} ${m.efecto === 'Fuego' ? 'efecto-fuego' : ''}" style="width: 100px; height: 100px; border-radius: 10px; object-fit: cover;">
+                        <p style="font-size: 0.85em; margin-top: 8px;">${m.nombre}</p>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('modalPerfil').style.display = 'flex';
+        }
+
+        function abrirDetalleMedalla(index) {
+            const m = medallasGlobales[index];
+            if(m.tier >= 3) Sonidos.epico(); else Sonidos.click();
+            document.getElementById('detalleImagen').src = m.imagen_full;
+            document.getElementById('detalleImagen').className = `tier-${m.tier} ${m.efecto === 'Fuego' ? 'efecto-fuego' : ''}`;
+            document.getElementById('detalleNombre').textContent = m.nombre;
+            document.getElementById('detalleCategoria').textContent = m.categoria;
+            document.getElementById('detalleTier').textContent = `Tier ${m.tier} (${obtenerNombreTier(m.tier)})`;
+            document.getElementById('detalleTier').style.color = `var(--tier-${m.tier})`;
+            document.getElementById('detalleFecha').textContent = new Date(m.fecha).toLocaleDateString();
+            document.getElementById('detalleMotivo').textContent = m.motivo || 'Por valor y servicio destacado.';
+            document.getElementById('modalMedalla').style.display = 'flex';
+        }
+        
+        function cerrarModalPerfil() { document.getElementById('modalPerfil').style.display = 'none'; }
+        function cerrarModalMedalla() { document.getElementById('modalMedalla').style.display = 'none'; }
+
+        function abrirEditar(id, nombre, rango, unidad) {
+            Sonidos.click();
+            document.getElementById('editId').value = id;
+            document.getElementById('editNombre').value = nombre;
+            document.getElementById('editRango').value = rango;
+            document.getElementById('editUnidad').value = unidad;
+            document.getElementById('modalEditar').style.display = 'flex';
+        }
+        function cerrarEditar() { document.getElementById('modalEditar').style.display = 'none'; }
+
+        document.getElementById('formEditar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const payload = { nombre: document.getElementById('editNombre').value, rango: document.getElementById('editRango').value, unidad: document.getElementById('editUnidad').value };
+            await fetch(`/api/miembros/${id}`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            AudioEngine.playChime(); mostrarToast('Expediente actualizado');
+            cerrarEditar(); cargarCuadroHonor(true);
+        });
+
+        async function abrirGestionMedallas(id, nombre) {
+            Sonidos.click(); idMiembroActivo = id;
+            document.getElementById('tituloMedallas').textContent = `Condecoraciones de ${nombre}`;
+            await recargarListaMedallas(id);
+            document.getElementById('modalMedallasOficial').style.display = 'flex';
+        }
+        function cerrarMedallasOficial() { document.getElementById('modalMedallasOficial').style.display = 'none'; }
+
+        async function recargarListaMedallas(id) {
+            const res = await fetch(`/api/miembros/${id}/medallas`);
+            const medallas = await res.json();
+            const lista = document.getElementById('listaMedallasEdit');
+            
+            if(medallas.length === 0) { lista.innerHTML = '<p>Sin medallas asignadas.</p>'; return; }
+            
+            lista.innerHTML = medallas.map(m => `
+                <div style="display:flex; background:#161920; padding:15px; border-radius:8px; border:1px solid #2a2f3d; gap:15px; align-items:flex-start;">
+                    <img src="${m.imagen_thumb}" style="width:80px; height:80px; border-radius:8px;">
+                    <div style="flex:1;">
+                        <h4 style="margin:0 0 5px 0;">${m.nombre} <small style="color:var(--accent-green)">(Tier ${m.tier})</small></h4>
+                        <textarea id="motivo-${m.logro_id}" class="motivo-textarea" placeholder="Escribe el motivo de la condecoración...">${m.motivo || ''}</textarea>
+                        <div style="margin-top:10px; display:flex; gap:10px;">
+                            <button class="btn-mini" onclick="guardarMotivo(${m.logro_id})">Guardar Motivo</button>
+                            <button class="btn-mini danger" onclick="retirarMedalla(${m.logro_id})">Retirar Medalla</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function guardarMotivo(logro_id) {
+            const motivo = document.getElementById(`motivo-${logro_id}`).value;
+            const res = await fetch(`/api/logros/${logro_id}/motivo`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({motivo}) });
+            
+            if (res.ok) {
+                AudioEngine.playChime(); mostrarToast('Motivo actualizado');
+            } else {
+                AudioEngine.playError(); mostrarToast('Error. ¿Borraste logros.db?', 'error');
+            }
+        }
+
+        async function retirarMedalla(logro_id) {
+            if(!confirm('¿Estás seguro de retirar esta medalla del expediente?')) return;
+            const res = await fetch(`/api/logros/${logro_id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+            
+            if (res.ok) {
+                mostrarToast('Medalla retirada con éxito'); 
+                recargarListaMedallas(idMiembroActivo); 
+                cargarCuadroHonor(true);
+            } else {
+                AudioEngine.playError(); mostrarToast('Error al retirar la medalla', 'error');
+            }
+        }
+
+        async function otorgarMedalla() {
+            const medalla_id = document.getElementById('selectNuevaMedalla').value;
+            const res = await fetch('/api/otorgar-medalla', { method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ miembro_id: idMiembroActivo, medalla_id, motivo: '' }) });
+            if(res.ok) {
+                AudioEngine.playChime(); mostrarToast('Medalla Otorgada'); 
+                recargarListaMedallas(idMiembroActivo); cargarCuadroHonor(true);
+            }
+        }
+
+        let timeoutBuscador;
+        document.getElementById('buscador').addEventListener('keyup', (e) => {
+            clearTimeout(timeoutBuscador); busquedaActual = e.target.value;
+            timeoutBuscador = setTimeout(() => cargarCuadroHonor(true), 400);
+        });
+        document.getElementById('btnCargarMas').addEventListener('click', () => { paginaActual++; cargarCuadroHonor(false); });
+
+        cargarCatalogo(); cargarCuadroHonor(true);
+    </script>
+</body>
+</html>
