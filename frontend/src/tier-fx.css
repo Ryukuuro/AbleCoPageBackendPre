@@ -1,0 +1,149 @@
+/* =========================================================
+   TIER FX — medal rarity visual subsystem (Tier 0-7)
+   All effect layers default to display:none; each .tierfx-{n}
+   class enables and styles only the layers it needs.
+   ========================================================= */
+.emblem { position: relative; display: block; border-radius: 12px; isolation: isolate; }
+.emblem--thumb { width: 100%; aspect-ratio: 1; overflow: hidden; }
+.emblem--detail { width: 150px; height: 150px; margin: 12px auto 18px; overflow: visible; }
+.emblem__img {
+  position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover;
+  border-radius: 12px; border: 2px solid var(--tfx-color, #c3ccd8);
+  box-shadow: 0 0 14px var(--tfx-glow, rgba(195,204,216,0.4)); background: #0d0d10; display: block;
+}
+.fx { position: absolute; inset: 0; pointer-events: none; display: none; border-radius: 12px; }
+
+/* Always-on corner emoji badge (rarity identifier) */
+.fx-emoji {
+  display: grid; place-items: center; inset: auto; top: 4px; right: 4px;
+  width: 18px; height: 18px; font-size: 11px; line-height: 1; z-index: 6;
+  background: rgba(0,0,0,0.55); border-radius: 50%; border: 1px solid var(--tfx-color);
+}
+.emblem--detail .fx-emoji { width: 24px; height: 24px; font-size: 15px; top: 6px; right: 6px; }
+
+.fx-particles { display: none; }
+.fx-particles .p { position: absolute; bottom: 12%; width: 5px; height: 5px; border-radius: 50%; opacity: 0; }
+
+@keyframes tfx-spin { to { transform: rotate(360deg); } }
+@keyframes tfx-auraPulse { 0%,100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes tfx-pulseop { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+/* ---------- Tier 0 · Pyle / Novato: nariz payaso, confeti, borde multicolor ---------- */
+.tierfx-0 .fx-border {
+  display: block; z-index: 1; inset: -3px; border-radius: 15px;
+  background: conic-gradient(from 0deg, #ff004c, #ffd400, #00e5ff, #7cff00, #ff00e5, #ff004c);
+  filter: blur(1px); animation: tfx-spin 1.1s linear infinite, tfx-blink 0.7s steps(2) infinite;
+}
+@keyframes tfx-blink { 50% { opacity: 0.35; } }
+.tierfx-0 .fx-nose {
+  display: block; inset: auto; bottom: 8%; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 16px; border-radius: 50%; z-index: 5;
+  background: radial-gradient(circle at 35% 35%, #ff8a8a, #c1121f); box-shadow: 0 0 8px #ff004c;
+}
+.tierfx-0 .fx-particles { display: block; }
+.tierfx-0 .p {
+  top: -12%; bottom: auto; width: 6px; height: 9px; border-radius: 1px;
+  background: hsl(calc(var(--i) * 36deg), 90%, 60%); animation: tfx-confetti 1.8s linear infinite;
+}
+@keyframes tfx-confetti {
+  0% { opacity: 0; transform: translateY(-12%) rotate(0); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(170%) rotate(560deg); }
+}
+
+/* ---------- Tier 1 · Comun: brillo metalico tenue ---------- */
+.tierfx-1 .fx-sheen { display: block; z-index: 3; overflow: hidden; }
+.tierfx-1 .fx-sheen::before {
+  content: ""; position: absolute; top: 0; left: -70%; width: 45%; height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.55), transparent);
+  transform: skewX(-18deg); animation: tfx-sheen 3s ease-in-out infinite;
+}
+@keyframes tfx-sheen { 0% { left: -70%; } 55%,100% { left: 140%; } }
+
+/* ---------- Tier 2 · Poco Comun: polvo y reflejos de acero ---------- */
+.tierfx-2 .fx-steel {
+  display: block; z-index: 3; mix-blend-mode: screen; animation: tfx-pulseop 2.6s ease-in-out infinite;
+  background: radial-gradient(circle at 30% 22%, rgba(255,255,255,0.28), transparent 42%),
+              radial-gradient(circle at 72% 68%, rgba(200,210,220,0.18), transparent 45%);
+}
+.tierfx-2 .fx-particles { display: block; }
+.tierfx-2 .p { background: rgba(220,230,240,0.85); width: 3px; height: 3px; box-shadow: 0 0 4px #fff; animation: tfx-dust 3s linear infinite; }
+@keyframes tfx-dust { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-95%); } }
+
+/* ---------- Tier 3 · Raro: humo ligero + chispas electricas ---------- */
+.tierfx-3 .fx-smoke, .tierfx-5 .fx-smoke, .tierfx-7 .fx-smoke {
+  display: block; z-index: 3; mix-blend-mode: screen; animation: tfx-smoke 3.5s ease-in-out infinite;
+  background: radial-gradient(ellipse at 50% 92%, rgba(180,180,190,0.30), transparent 60%);
+}
+@keyframes tfx-smoke { 0%,100% { opacity: 0.3; transform: translateY(4px) scale(1); } 50% { opacity: 0.6; transform: translateY(-4px) scale(1.05); } }
+.tierfx-5 .fx-smoke, .tierfx-7 .fx-smoke { filter: blur(2px); }
+.tierfx-3 .fx-particles { display: block; }
+.tierfx-3 .p { background: #bff3ff; box-shadow: 0 0 6px #38bdf8; width: 3px; height: 3px; animation: tfx-spark 1.4s ease-in infinite; }
+@keyframes tfx-spark { 0% { opacity: 0; transform: translateY(0) scale(1); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120%) scale(0.2); } }
+
+/* ---------- Tier 4 · Epico: aura de energia + casquillos flotantes ---------- */
+.tierfx-4 .fx-aura, .tierfx-5 .fx-aura, .tierfx-7 .fx-aura {
+  display: block; z-index: 1; inset: -8px;
+  background: radial-gradient(circle, var(--tfx-glow) 0%, transparent 70%);
+  filter: blur(6px); animation: tfx-auraPulse 2.2s ease-in-out infinite;
+}
+.tierfx-4 .fx-particles { display: block; }
+.tierfx-4 .p { width: 4px; height: 9px; border-radius: 1px; background: linear-gradient(#ffd47a, #b8860b); box-shadow: 0 0 4px #b8860b; animation: tfx-casing 2.4s linear infinite; }
+@keyframes tfx-casing { 0% { opacity: 0; transform: translateY(10%) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-150%) rotate(320deg); } }
+
+/* ---------- Tier 5 · Mitico: llamas dinamicas + humo denso + electricidad ---------- */
+.tierfx-5 .fx-flames, .tierfx-7 .fx-flames {
+  display: block; z-index: 3; inset: auto; left: 0; right: 0; bottom: 0; height: 55%;
+  border-radius: 0 0 12px 12px; mix-blend-mode: screen;
+  background: linear-gradient(0deg, rgba(255,80,0,0.78), rgba(255,180,0,0.25) 60%, transparent);
+  animation: tfx-flames 0.5s ease-in-out infinite alternate; transform-origin: bottom;
+}
+@keyframes tfx-flames { 0% { opacity: 0.7; transform: scaleY(1); } 100% { opacity: 1; transform: scaleY(1.14); } }
+.tierfx-5 .fx-lightning {
+  display: block; z-index: 4; opacity: 0; animation: tfx-bolt 2.4s steps(1) infinite;
+  background: linear-gradient(75deg, transparent 55%, rgba(180,220,255,0.85) 58%, transparent 61%);
+}
+
+/* ---------- Tier 6 · Exotico: halo tactico, radar, HUD, aguila ---------- */
+.tierfx-6 .fx-halo {
+  display: block; z-index: 1; inset: -6px; border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(245,197,24,0.4), 0 0 22px var(--tfx-glow); animation: tfx-auraPulse 2.6s ease-in-out infinite;
+}
+.tierfx-6 .fx-radar {
+  display: block; z-index: 3; inset: 6%; border-radius: 50%; mix-blend-mode: screen;
+  border: 1px solid rgba(245,197,24,0.5);
+  background: conic-gradient(from 0deg, rgba(245,197,24,0.38), transparent 25%);
+  animation: tfx-spin 2.2s linear infinite;
+}
+.tierfx-6 .fx-hud, .tierfx-7 .fx-hud { display: block; z-index: 5; }
+.fx-hud span { position: absolute; width: 13px; height: 13px; border: 2px solid var(--tfx-color); opacity: 0.85; }
+.fx-hud span:nth-child(1) { top: 4px; left: 4px; border-right: 0; border-bottom: 0; }
+.fx-hud span:nth-child(2) { top: 4px; right: 4px; border-left: 0; border-bottom: 0; }
+.fx-hud span:nth-child(3) { bottom: 4px; left: 4px; border-right: 0; border-top: 0; }
+.fx-hud span:nth-child(4) { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
+.tierfx-6 .fx-eagle, .tierfx-7 .fx-eagle {
+  display: grid; place-items: center; inset: 0; z-index: 3; opacity: 0.16;
+  filter: grayscale(1) drop-shadow(0 0 6px var(--tfx-glow));
+}
+.emblem--thumb .fx-eagle { font-size: 34px; }
+.emblem--detail .fx-eagle { font-size: 74px; }
+
+/* ---------- Tier 7 · Legendario: fuego, rayos, humo, particulas, HUD ---------- */
+.tierfx-7 .fx-lightning {
+  display: block; z-index: 4; opacity: 0; animation: tfx-bolt 3s steps(1) infinite;
+  background: linear-gradient(120deg, transparent 45%, rgba(200,230,255,0.9) 49%, transparent 51%),
+              linear-gradient(60deg, transparent 60%, rgba(200,230,255,0.8) 63%, transparent 66%);
+}
+@keyframes tfx-bolt { 0%,92%,100% { opacity: 0; } 93%,95% { opacity: 1; } 94% { opacity: 0.2; } }
+.tierfx-7 .fx-particles { display: block; }
+.tierfx-7 .p { background: #ffe08a; box-shadow: 0 0 8px #ffd700; width: 4px; height: 4px; animation: tfx-ember 2s ease-in infinite; }
+@keyframes tfx-ember { 0% { opacity: 0; transform: translateY(20%) scale(1); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-165%) scale(0.3); } }
+.tierfx-7 .emblem__img, .emblem--detail.tierfx-7 .emblem__img { animation: tfx-legendGlow 2.4s ease-in-out infinite; }
+@keyframes tfx-legendGlow { 0%,100% { box-shadow: 0 0 14px var(--tfx-glow); } 50% { box-shadow: 0 0 30px var(--tfx-glow), 0 0 48px rgba(255,120,0,0.4); } }
+
+/* Rarity badge used in the detail view */
+.tier-badge {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px;
+  font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1px solid var(--tfx-color, #c3ccd8); color: var(--tfx-color, #c3ccd8); background: rgba(255,255,255,0.04);
+}

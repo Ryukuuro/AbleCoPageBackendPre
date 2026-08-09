@@ -1,0 +1,196 @@
+/* =========================================================
+   ENHANCE layer — loaded after index.css (wins on conflicts)
+   Adds: role views, top-left search, MotM nucleus, combat stats,
+   mission history, photo edit, hyperspace warp, owner terminal.
+   ========================================================= */
+
+/* Nucleus SMALLER than satellites (per spec) */
+.nucleus-outer { width: 360px; height: 360px; margin-left: -180px; margin-top: -180px; }
+.nucleus-wrapper { width: 250px; height: 320px; }
+.nucleus-face { border-radius: 24px; padding: 18px; gap: 12px; }
+.nucleus-emblem { width: 84px; height: 84px; border-radius: 16px; }
+.nucleus-emblem img { width: 64px; height: 64px; }
+.nucleus-emblem::after { inset: -24px; }
+.nucleus-title { font-size: 15px; }
+.nucleus-sub { font-size: 9px; }
+.nucleus-hint { font-size: 8px; }
+
+/* Satellites a touch LARGER so they read bigger than the nucleus */
+.satellite { width: 158px; height: 184px; margin-left: -79px; margin-top: -92px; }
+.sat-card { width: 142px; padding: 12px 9px 10px; }
+.sat-card__photo { width: 70px; height: 70px; }
+
+/* Miembro del Mes (nucleus back) */
+.motm-label { font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em; color: var(--gold); }
+.motm-photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); box-shadow: 0 0 14px var(--gold-glow); }
+.motm-photo--fb { display: grid; place-items: center; color: var(--gold); background: #0d0d10; }
+.motm-name { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; }
+.motm-rank { font-family: var(--mono); font-size: 8px; color: var(--text-dim); }
+
+/* Hyperspace warp flash */
+.warp-flash { position: absolute; inset: 0; z-index: 12; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 42%, var(--gold-soft) 0%, transparent 55%); }
+.scene.is-warping .warp-flash { animation: warp 1.5s var(--ease-apple); }
+@keyframes warp { 0% { opacity: 0; } 25% { opacity: 0.9; } 100% { opacity: 0; } }
+.scene.is-warping .stage { filter: blur(0.4px); }
+
+/* NCO red banner */
+.nco-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #d32f2f, #b71c1c);
+  color: #fff; font-family: var(--mono); font-weight: 800; letter-spacing: 0.35em;
+  font-size: 13px; text-transform: uppercase;
+  box-shadow: 0 4px 20px rgba(211,47,47,0.5);
+}
+.has-banner .topbar { top: 50px; }
+.has-banner .tac-search { top: 52px; }
+.has-banner .scene { padding-top: 40px; }
+
+/* Right-only topbar (brand identity lives in the nucleus now) */
+.topbar--right { justify-content: flex-end; }
+
+/* Tactical search top-left */
+.tac-search { position: fixed; top: 16px; left: clamp(16px, 4vw, 40px); z-index: 46; }
+.tac-results {
+  margin-top: 10px; width: min(360px, 62vw); border-radius: 16px; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
+  animation: fade-up 300ms var(--ease-apple) both;
+}
+.tac-result {
+  display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px;
+  background: transparent; border: 0; cursor: pointer; text-align: left; color: var(--text);
+  transition: background 200ms var(--ease-apple);
+}
+.tac-result:hover { background: var(--gold-soft); }
+.tac-result img, .tac-result__fb { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
+.tac-result__fb { display: grid; place-items: center; color: var(--gold); background: #0d0d10; }
+.tac-result__txt { display: flex; flex-direction: column; line-height: 1.2; }
+.tac-result__txt b { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
+.tac-result__txt small { color: var(--text-dim); font-size: 10px; font-family: var(--mono); }
+
+/* Combat stats */
+.combat-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.combat-stat {
+  background: #0d0d11; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+}
+.combat-stat b { font-size: 22px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.combat-stat span { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: 0.12em; color: var(--text-dim); margin-top: 4px; }
+
+/* Photo edit button on drawer */
+.drawer__photo-wrap { position: relative; }
+.photo-edit-btn {
+  position: absolute; bottom: -4px; right: -4px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: #0a0a0c; background: var(--gold);
+  border: 2px solid #0a0a0c; box-shadow: 0 0 14px var(--gold-glow); transition: transform 320ms var(--ease-apple);
+}
+.photo-edit-btn:hover { transform: scale(1.12); }
+
+/* Mission history timeline */
+.mission-history { display: flex; flex-direction: column; gap: 12px; }
+.mission-item { display: flex; gap: 12px; }
+.mission-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+.mission-title { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+.mission-title small { color: var(--text-dim); font-weight: 500; }
+.mission-motivo { font-size: 12px; color: var(--text-dim); margin-top: 3px; line-height: 1.5; }
+
+/* ===== Owner terminal dashboard ===== */
+.owner-dash { position: relative; z-index: 10; min-height: 100vh; padding: 22px clamp(16px, 4vw, 48px) 60px; background: var(--owner-bg, #08080a); }
+.owner-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--owner-line, rgba(255,255,255,0.08)); margin-bottom: 24px; }
+.owner-brand { display: flex; align-items: center; gap: 14px; }
+.owner-brand img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 0 8px var(--gold-glow)); }
+.owner-brand__name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.owner-brand__sub { font-size: 9px; letter-spacing: 0.16em; color: var(--gold); margin-top: 4px; }
+.owner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.owner-panel {
+  background: var(--owner-panel, #101014); border: 1px solid var(--owner-line, rgba(255,255,255,0.08));
+  border-radius: 14px; padding: 20px;
+}
+.owner-panel h3 { margin: 0 0 16px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 9px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; font-family: var(--mono); }
+
+@media (max-width: 640px) {
+  .combat-stats { grid-template-columns: repeat(2, 1fr); }
+  .tac-results { width: 78vw; }
+}
+
+/* Medal lore block in the detail view */
+.medal-lore { margin-top: 6px; }
+.medal-lore p {
+  font-size: 13px; line-height: 1.6; color: var(--text-dim);
+  background: #0d0d11; border: 1px solid var(--border); border-left: 3px solid var(--gold);
+  border-radius: 10px; padding: 12px 14px; margin: 0;
+}
+
+/* Intro sound toggle (bottom-left pill) */
+.intro__sound {
+  position: absolute; bottom: 34px; left: 34px; z-index: 5;
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text); background: rgba(10,10,12,0.6); border: 1px solid var(--border-strong);
+  padding: 10px 18px; border-radius: 999px; cursor: pointer; backdrop-filter: blur(8px);
+  transition: all 320ms var(--ease-apple);
+}
+.intro__sound:hover { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 20px var(--gold-glow); }
+
+/* Centered glass modal (medal edit) */
+.modal-center {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(3px);
+  animation: fade-in 260ms var(--ease-apple);
+}
+.modal-card { width: min(460px, 94vw); border-radius: 20px; padding: 26px; position: relative; max-height: 90vh; overflow-y: auto; }
+.modal-card h3 { margin: 0 0 18px; font-size: 15px; font-weight: 700; color: var(--gold); font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.modal-card .modal-close { position: absolute; top: 14px; right: 14px; }
+
+/* ---------- Intro video ---------- */
+.intro { 
+  position: fixed; 
+  inset: 0; 
+  z-index: 200; 
+  background: #000; 
+  display: grid; 
+  place-items: center; 
+  animation: fade-in 200ms ease; 
+}
+
+.intro video { 
+  width: 90vw; 
+  max-width: 1000px; 
+  height: auto; 
+  max-height: 85vh; 
+  object-fit: contain; 
+  border-radius: 12px; 
+  box-shadow: 0 0 30px rgba(245, 166, 35, 0.15); 
+}
+
+.intro__skip {
+  position: absolute; bottom: 34px; right: 34px; z-index: 5;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text); background: rgba(10,10,12,0.6); border: 1px solid var(--border-strong);
+  padding: 10px 18px; border-radius: 999px; cursor: pointer; backdrop-filter: blur(8px);
+  transition: all 320ms var(--ease-apple);
+}
+
+.intro__skip:hover { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 20px var(--gold-glow); }
+
+.intro__tap {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; cursor: pointer;
+  background: rgba(0,0,0,0.6);
+}
+
+.intro__tap span { font-family: var(--mono); font-size: 13px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+.intro.is-exit { animation: fade-out 700ms var(--ease-apple) forwards; }
+@keyframes fade-out { to { opacity: 0; visibility: hidden; } }
+
+.fade-up { animation: fade-up 900ms var(--ease-apple) both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+.empty-state { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-dim); z-index: 11; }
+.empty-state .mono { color: var(--gold); font-size: 12px; }
+
+@media (max-width: 640px) {
+  .drawer { width: 100vw; border-left: 0; }
+  .medal-grid { grid-template-columns: repeat(2, 1fr); }
+  .brand__name { font-size: 13px; }
+}
